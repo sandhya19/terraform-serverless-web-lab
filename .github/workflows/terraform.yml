@@ -1,21 +1,13 @@
-name: Terraform CI (Validate, Test, Checkov, Plan)
+name: Terraform Offline CI (Format, Test & Checkov)
 
 on:
-  pull_request:
-    branches: [main]
   push:
     branches: [main]
-
-permissions:
-  id-token: write
-  contents: read
-
-env:
-  AWS_REGION: eu-west-2
-  ROLE_ARN: arn:aws:iam::YOUR_AWS_ACCOUNT_ID:role/GitHubActions-ECS-Demo-Role
+  pull_request:
+    branches: [main]
 
 jobs:
-  terraform-ci:
+  validate-and-test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -26,20 +18,13 @@ jobs:
         with:
           terraform_version: 1.10.0
 
-      - name: Terraform Format Check
+      - name: Check Formatting
         run: terraform fmt -check -recursive
 
-      - name: Configure AWS Credentials via OIDC
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ env.ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Terraform Init, Validate & Native Test
+      - name: Run Native Terraform Tests
         working-directory: envs/dev
         run: |
-          terraform init --backend=false
-          terraform validate
+          terraform init -backend=false
           terraform test
 
       - name: Run Checkov IaC Security Scan
@@ -48,7 +33,3 @@ jobs:
           directory: .
           framework: terraform
           soft_fail: true
-
-      - name: Terraform Plan (Dev)
-        working-directory: envs/dev
-        run: terraform plan -var-file=dev.tfvars -no-color
