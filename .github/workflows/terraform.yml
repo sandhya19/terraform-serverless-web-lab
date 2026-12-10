@@ -38,7 +38,7 @@ jobs:
       - name: Terraform Init, Validate & Native Test
         working-directory: envs/dev
         run: |
-          terraform init
+          terraform init --backend=false
           terraform validate
           terraform test
 
