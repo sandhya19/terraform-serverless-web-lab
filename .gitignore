@@ -1,0 +1,19 @@
+# Terraform directories and state files
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraform.lock.hcl
+
+# Built Lambda zip artifact
+modules/serverless-web/lambda.zip
+
+# Python cache
+__pycache__/
+*.py[cod]
