@@ -7,7 +7,7 @@ variable "environment" {
   description = "Environment name (e.g., dev, test, prod)."
   type        = string
   validation {
-    condition     = contains(["dev","test","prod"], var.environment)
+    condition     = contains(["dev", "test", "prod"], var.environment)
     error_message = "Environment name must be one of: dev, test, prod."
   }
 }

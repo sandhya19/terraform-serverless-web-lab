@@ -26,9 +26,9 @@ provider "aws" {
 }
 
 module "web" {
-  source = "../../modules/serverless-web"
-  project_name = "tf-serverless-web-demo"
-  environment = var.environment
+  source           = "../../modules/serverless-web"
+  project_name     = "tf-serverless-web-demo"
+  environment      = var.environment
   lambda_memory_mb = var.lambda_memory_mb
 }
 

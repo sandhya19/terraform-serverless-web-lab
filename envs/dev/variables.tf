@@ -8,5 +8,5 @@ variable "environment" {
 }
 
 variable "lambda_memory_mb" {
-    type = number
+  type = number
 }

@@ -1,13 +1,21 @@
-name: Terraform Offline CI (Format, Test & Checkov)
+name: Terraform CI/CD (Test, Checkov, Plan & Apply)
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write   # Required for GitHub OIDC
+  contents: read
+
+env:
+  AWS_REGION: eu-west-2
+  ROLE_ARN: arn:aws:iam::730335214969:role/GitHubActions-Terraform-Web-Role
 
 jobs:
-  validate-and-test:
+  terraform:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -18,14 +26,8 @@ jobs:
         with:
           terraform_version: 1.10.0
 
-      - name: Check Formatting
+      - name: Terraform Format Check
         run: terraform fmt -check -recursive
-
-      - name: Run Native Terraform Tests
-        working-directory: envs/dev
-        run: |
-          terraform init -backend=false
-          terraform test
 
       - name: Run Checkov IaC Security Scan
         uses: bridgecrewio/checkov-action@master
@@ -33,3 +35,25 @@ jobs:
           directory: .
           framework: terraform
           soft_fail: true
+
+      - name: Configure AWS Credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Terraform Init, Validate & Native Test
+        working-directory: envs/dev
+        run: |
+          terraform init
+          terraform validate
+          terraform test
+
+      - name: Terraform Plan
+        working-directory: envs/dev
+        run: terraform plan -var-file=dev.tfvars -out=tfplan
+
+      - name: Terraform Apply (Main Branch Only)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        working-directory: envs/dev
+        run: terraform apply -auto-approve tfplan
